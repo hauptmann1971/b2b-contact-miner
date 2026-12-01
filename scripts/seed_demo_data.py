@@ -335,9 +335,20 @@ def main() -> int:
     parser.add_argument("--force", action="store_true", help="писать в непустую базу")
     parser.add_argument("--yes", action="store_true", help="без подтверждения")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--database-url",
+        default=None,
+        help="перебить DATABASE_URL из .env (например, для отдельной демо-базы)",
+    )
     args = parser.parse_args()
 
     data = build_dataset(seed=args.seed)
+
+    # Важно: выставляем переменную окружения ДО импорта config.settings,
+    # иначе настройки прочитают .env и попадут в боевую базу.
+    if args.database_url:
+        import os
+        os.environ["DATABASE_URL"] = args.database_url
 
     from config.settings import settings
     safe_url = settings.DATABASE_URL

@@ -76,13 +76,20 @@ Python-система для поиска B2B-контактов по ключе
 и телеграмами `@demo_*`.
 
 ```bash
-py -3 scripts/seed_demo_data.py --dry-run      # показать план, ничего не записать
-py -3 scripts/seed_demo_data.py --yes          # засеять демо-базу
-py -3 scripts/seed_demo_data.py --purge --yes  # очистить таблицы
+# показать план, ничего не записать
+py -3 scripts/seed_demo_data.py --dry-run
+
+# засеять отдельную демо-базу (боевую не трогаем)
+py -3 scripts/seed_demo_data.py --yes \
+  --database-url "mysql+pymysql://user:pass@host:3306/b2b_demo"
+
+# очистить таблицы этой же базы
+py -3 scripts/seed_demo_data.py --purge --yes --database-url "..."
 ```
 
-Скрипт отказывается писать в непустую базу без `--force`, чтобы случайно не
-засорить боевые данные.
+`--database-url` перебивает `DATABASE_URL` из `.env`, поэтому править `.env`
+и потом не забыть вернуть его обратно не нужно. Скрипт отказывается писать в
+непустую базу без `--force`, чтобы случайно не засорить боевые данные.
 
 ## Архитектура (кратко)
 

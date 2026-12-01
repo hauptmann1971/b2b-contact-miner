@@ -42,6 +42,48 @@ Python-система для поиска B2B-контактов по ключе
 | Ops | Nginx, Supervisor, systemd-friendly scripts |
 | Quality | pytest CI, SonarCloud |
 
+## Масштаб проекта
+
+| | |
+|---|---|
+| Python-кода | **≈ 11 900 строк в 110 файлах** (10 350 — логика, 1 590 — тесты) |
+| Компоненты | 12 пакетов: `services`, `routes`, `workers`, `utils`, `models`, `migrations`, `monitoring`, `checkers`, `scripts` |
+| Веб | 10 Jinja-шаблонов, 13 CSS/JS, Flask |
+| База | 6 таблиц, 10 SQL-миграций |
+| Тесты | 18 файлов pytest |
+| CI | GitHub Actions: pytest + SonarCloud |
+
+### Что где лежит
+
+| Каталог | Ответственность |
+|---|---|
+| `routes/` | HTTP-слой: страницы кабинета, JSON API, health, админка |
+| `services/` | Бизнес-логика: SERP, обход сайтов, извлечение контактов, экспорт, перевод |
+| `workers/` | Воркеры очереди поверх таблицы `task_queue` |
+| `models/` | SQLAlchemy-модели: `keywords`, `search_results`, `domain_contacts`, `contacts`, `crawl_logs`, `task_queue`, `pipeline_state` |
+| `utils/` | `robots.txt`, антидубли, нормализация URL, security-хелперы веба |
+| `migrations/` | SQL-миграции и идемпотентные скрипты применения |
+| `monitoring/` | Healthcheck и метрики Prometheus |
+| `checkers/` | Диагностика провайдеров и смоук-проверки качества пайплайна |
+| `scripts/` | Эксплуатация: восстановление зависших задач, ночные прогоны, отчёты |
+
+### Демо-данные для скриншотов
+
+Показывать кабинет в портфолио можно только на вымышленных данных: реальные email
+и Telegram чужих компаний публиковать нельзя. Для этого есть
+[`scripts/seed_demo_data.py`](scripts/seed_demo_data.py) — он засевает отдельную
+демо-базу вымышленными компаниями на `example.com`, телефонами `+7 000 000-00-XX`
+и телеграмами `@demo_*`.
+
+```bash
+py -3 scripts/seed_demo_data.py --dry-run      # показать план, ничего не записать
+py -3 scripts/seed_demo_data.py --yes          # засеять демо-базу
+py -3 scripts/seed_demo_data.py --purge --yes  # очистить таблицы
+```
+
+Скрипт отказывается писать в непустую базу без `--force`, чтобы случайно не
+засорить боевые данные.
+
 ## Архитектура (кратко)
 
 ```
